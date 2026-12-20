@@ -91,6 +91,36 @@
       "date": "2026-03-28"
     },
     {
+      "id": "video-10",
+      "title": "CH4NGE - 成瀬ろくcover",
+      "thumbnail": "assets/works/motion-01.jpg",
+      "youtubeId": "reVpVm-CHKQ",
+      "desc": "映像を制作しました。",
+      "detail": "チャンネル用のオープニングロゴモーションです。短い尺の中でブランドの世界観を伝えられるよう、動きとタイミングを調整しました。",
+      "category": "video",
+      "date": "2026-10-23"
+    },
+    {
+      "id": "video-11",
+      "title": "ヒメゴト - 音街ウナ",
+      "thumbnail": "assets/works/motion-01.jpg",
+      "youtubeId": "dTS-4LRkPR4",
+      "desc": "映像を制作しました。",
+      "detail": "チャンネル用のオープニングロゴモーションです。短い尺の中でブランドの世界観を伝えられるよう、動きとタイミングを調整しました。",
+      "category": "video",
+      "date": "2026-11-07"
+    },
+    {
+      "id": "video-12",
+      "title": "It's Time to Break Free - Totz feat.公乃ポチ",
+      "thumbnail": "assets/works/motion-01.jpg",
+      "youtubeId": "mlcEvT0rjYA",
+      "desc": "映像を制作しました。",
+      "detail": "チャンネル用のオープニングロゴモーションです。短い尺の中でブランドの世界観を伝えられるよう、動きとタイミングを調整しました。",
+      "category": "video",
+      "date": "2026-11-30"
+    },
+    {
       "id": "music-01",
       "title": "VOID - ﾀﾄ",
       "thumbnail": "assets/works/motion-01.jpg",
