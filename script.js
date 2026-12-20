@@ -221,6 +221,7 @@ function openBlogDetail(post){
   const blogBodyEl = document.getElementById('blogDetailBody');
   const bodyHtml = post.body ? renderMarkdown(post.body) : '';
   blogBodyEl.innerHTML = bodyHtml; // ひとこと説明は詳細ページには出さない
+  setupBlogActions(post);
   groupConsecutiveImages(blogBodyEl);
   enableImageZoom(blogBodyEl);
   enhanceYoutubeEmbeds(blogBodyEl);
@@ -230,6 +231,53 @@ function openBlogDetail(post){
   switchPanel('blog-detail', true);
   if(post.id) setUrlPath(`/blog/${post.id}`);
 }
+
+/* =====================================================
+   BLOG 詳細：いいね(♡)と共有ボタン
+   ※いいねの合計数はサーバー側(Cloudflare)につなぐまで表示しません。今は押した状態だけこのブラウザに記憶します
+   ===================================================== */
+function setupBlogActions(post){
+  const likeBtn = document.getElementById('blogLikeBtn');
+  const shareBtn = document.getElementById('blogShareBtn');
+  const menu = document.getElementById('blogShareMenu');
+  const copyBtn = document.getElementById('blogShareCopy');
+  const xLink = document.getElementById('blogShareX');
+  if(!likeBtn || !shareBtn || !post.id) return;
+
+  // ---- いいね（このブラウザで押したかどうかだけ記憶）----
+  const likeKey = `liked:${post.id}`;
+  const readLiked = () => { try{ return localStorage.getItem(likeKey) === '1'; }catch(e){ return false; } };
+  const paint = (on) => { likeBtn.classList.toggle('is-liked', on); likeBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+  paint(readLiked());
+  likeBtn.onclick = () => {
+    const next = !readLiked();
+    try{ localStorage.setItem(likeKey, next ? '1' : '0'); }catch(e){}
+    paint(next);
+  };
+
+  // ---- 共有 ----
+  const url = `${location.origin}/blog/${post.id}`;
+  menu.hidden = true;
+  xLink.href = `https://twitter.com/intent/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`;
+  copyBtn.textContent = 'リンクをコピー';
+  shareBtn.onclick = async (e) => {
+    e.stopPropagation();
+    if(navigator.share){
+      try{ await navigator.share({ title: post.title, url }); }catch(err){ /* キャンセル時は何もしない */ }
+      return;
+    }
+    menu.hidden = !menu.hidden;
+  };
+  copyBtn.onclick = async () => {
+    try{ await navigator.clipboard.writeText(url); copyBtn.textContent = 'コピーしました'; }
+    catch(e){ window.prompt('このリンクをコピーしてください', url); }
+    setTimeout(() => { menu.hidden = true; copyBtn.textContent = 'リンクをコピー'; }, 900);
+  };
+}
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('blogShareMenu');
+  if(menu && !menu.hidden && !e.target.closest('.post-actions__share-wrap')) menu.hidden = true;
+});
 
 /* =====================================================
    ORIGINAL 詳細ビュー（サムネイルクリックで動画を差し込む）

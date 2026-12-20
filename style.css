@@ -572,6 +572,39 @@ button{ font-family: inherit; }
 .blog-item__title{ font-weight:700; font-size: 16px; line-height:1.6; margin-bottom: 4px; }
 .blog-item__date{ font-size: 13px; color: var(--gray); }
 
+/* ===== BLOG 詳細：いいね・共有ボタン ===== */
+.post-actions{
+  display:flex; align-items:center; gap: 12px;
+  margin-top: 48px; padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.post-actions__btn{
+  display:inline-flex; align-items:center; gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--black);
+  font: inherit; font-size: 13px; cursor: pointer;
+  transition: opacity .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.post-actions__btn:hover{ opacity:.6; }
+.post-actions__like.is-liked{ color:#e8507a; border-color:#e8507a; }
+.post-actions__like.is-liked svg path{ fill:#e8507a; }
+.post-actions__count:empty{ display:none; }
+.post-actions__share-wrap{ position:relative; }
+.post-actions__menu{
+  position:absolute; left:0; top: calc(100% + 8px); z-index: 5;
+  min-width: 150px; padding: 6px;
+  background: var(--white); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.08);
+  display:flex; flex-direction:column;
+}
+.post-actions__menu[hidden]{ display:none; }
+.post-actions__menu button, .post-actions__menu a{
+  padding: 9px 12px; border:0; background:transparent; text-align:left;
+  font: inherit; font-size: 13px; color: var(--black); cursor:pointer; border-radius: 6px;
+}
+.post-actions__menu button:hover, .post-actions__menu a:hover{ background: rgba(0,0,0,.05); }
+
 /* =====================================================
    CONTACT
    ===================================================== */
