@@ -618,14 +618,8 @@ button{ font-family: inherit; }
 }
 .post-actions__menu button:hover, .post-actions__menu a:hover{ background: rgba(0,0,0,.05); }
 
-.post-author{ display:flex; align-items:center; gap: 14px; margin: 34px 0 36px; }
-.post-author__icon{
-  width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;
-  background: var(--line);
-}
-.post-author__text{ display:flex; flex-direction:column; gap: 2px; min-width:0; }
-.post-author__name{ font-size: 14px; color: var(--gray); }
-.post-author__date{ font-size: 13px; color: var(--gray); }
+.post-date{ display:block; margin-top: 10px; font-size: 13px; color: var(--gray); }
+.post-actions--top{ margin-bottom: 36px; }
 
 /* =====================================================
    CONTACT
