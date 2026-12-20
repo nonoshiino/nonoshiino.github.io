@@ -600,8 +600,8 @@ button{ font-family: inherit; }
   transition: opacity .2s var(--ease), color .2s var(--ease);
 }
 .post-actions__btn:hover{ opacity:.6; }
-.post-actions__like.is-liked{ color:#e8507a; }
-.post-actions__like.is-liked svg path{ fill:#e8507a; }
+.post-actions__like.is-liked{ color:#F8ABA6; }
+.post-actions__like.is-liked svg path{ fill:#F8ABA6; }
 .post-actions__count:empty{ display:none; }
 .post-actions__share-wrap{ position:relative; }
 .post-actions__menu{
