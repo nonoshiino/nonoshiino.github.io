@@ -204,7 +204,6 @@ function renderBlog(containerId){
       <span class="blog-item__thumb">${thumbHtml}</span>
       <span class="blog-item__title">${p.title}</span>
       <span class="blog-item__date">${formatDate(p.date)}</span>
-      ${p.excerpt ? `<span class="blog-item__excerpt">${p.excerpt}</span>` : ''}
     </li>`;
   }).join('');
 
