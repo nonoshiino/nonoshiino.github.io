@@ -186,15 +186,27 @@ function renderBlog(containerId){
   const limit = container.dataset.limit ? parseInt(container.dataset.limit, 10) : sorted.length;
   const items = sorted.slice(0, limit);
 
-  container.innerHTML = items.map(p => `
+  // サムネイルは記事ごとに設定。未設定なら共通のデフォルト画像を使う
+  const BLOG_DEFAULT_THUMB = '/assets/blog-default.jpg';
+  const blogThumbSrc = (p) => {
+    const t = (p.thumbnail || '').trim();
+    if(!t) return BLOG_DEFAULT_THUMB;
+    return (/^(https?:)?\/\//.test(t) || t.startsWith('/')) ? t : '/' + t;
+  };
+
+  container.innerHTML = items.map(p => {
+    const src = blogThumbSrc(p);
+    const thumbHtml = isVideoFile(src)
+      ? `<video src="${src}" muted autoplay loop playsinline onerror="this.remove()"></video>`
+      : `<img src="${src}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${BLOG_DEFAULT_THUMB}'">`;
+    return `
     <li class="blog-item">
+      <span class="blog-item__thumb">${thumbHtml}</span>
+      <span class="blog-item__title">${p.title}</span>
       <span class="blog-item__date">${formatDate(p.date)}</span>
-      <span class="blog-item__body">
-        <span class="blog-item__title">${p.title}</span>
-        <span class="blog-item__excerpt">${p.excerpt}</span>
-      </span>
-    </li>
-  `).join('');
+      ${p.excerpt ? `<span class="blog-item__excerpt">${p.excerpt}</span>` : ''}
+    </li>`;
+  }).join('');
 
   container.querySelectorAll('.blog-item').forEach((el, i) => {
     el.addEventListener('click', () => openBlogDetail(items[i]));

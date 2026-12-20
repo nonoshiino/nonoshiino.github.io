@@ -544,24 +544,36 @@ button{ font-family: inherit; }
 /* =====================================================
    BLOG
    ===================================================== */
-.blog-list{ border-top: 1px solid var(--line); }
-.blog-item{
-  border-bottom: 1px solid var(--line);
-  padding: 22px 0;
-  cursor: pointer;
+#view-blog .view__inner{ max-width: 960px; } /* カードを横に並べるため、blogだけ幅を広げる */
+.blog-list{
   display:grid;
-  grid-template-columns: 90px 1fr;
-  align-items:center;
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 36px 22px;
+}
+.blog-item{
+  display:flex;
+  flex-direction:column;
+  cursor: pointer;
   transition: opacity .2s var(--ease);
 }
-.blog-item:hover{ opacity:.6; }
+.blog-item:hover{ opacity:.7; }
+.blog-item__thumb{
+  display:block;
+  width:100%;
+  aspect-ratio: 16/9;
+  overflow:hidden;
+  border-radius: 6px;
+  background: var(--line);
+  margin-bottom: 12px;
+}
+.blog-item__thumb img, .blog-item__thumb video{
+  width:100%; height:100%; object-fit: cover; display:block;
+}
+.blog-item__title{ font-weight:700; font-size: 14px; line-height:1.6; margin-bottom: 4px; }
 .blog-item__date{ font-size: 11px; color: var(--gray); }
-.blog-item__body{ min-width:0; }
-.blog-item__title{ font-weight:700; font-size: 14px; margin-bottom: 6px; }
 .blog-item__excerpt{
-  font-size: 12px; color: var(--gray); line-height:1.7;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size: 12px; color: var(--gray); line-height:1.7; margin-top: 6px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
 
 /* =====================================================
@@ -734,7 +746,7 @@ a:focus-visible, button:focus-visible{
   }
   #view-top.is-active{ display:block; padding-top: 80px; }
   .mobile-bar{ display:flex; }
-  .blog-item{ grid-template-columns: 1fr; gap:6px; }
+  .blog-list{ grid-template-columns: 1fr; gap: 30px; }
   .view__inner{ margin: 0 auto; } /* コンテンツが画面幅より狭いときは中央に揃える（左寄りにならないように） */
 
   /* ライトボックス：スマホでは矢印・閉じるボタンの余白を詰めて画像を広く見せる */

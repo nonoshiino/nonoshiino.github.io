@@ -239,6 +239,7 @@ collections:
               - { label: "ID(既存のものは変更しないでください)", name: "id", widget: "string", hint: "他のページへのリンク用の固有IDです。新しい記事には new-post-01 のような未使用の値を付けてください" }
               - { label: "タイトル", name: "title", widget: "string" }
               - { label: "ひとこと説明(一覧用)", name: "excerpt", widget: "string" }
+              - { label: "サムネイル(一覧に表示。未設定なら共通の画像)", name: "thumbnail", widget: "image", required: false, hint: "設定しない場合は assets/blog-default.jpg が使われます" }
               - { label: "日付", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, picker_utc: true }
               - label: "本文(詳細ページに表示)"
                 name: "body"
