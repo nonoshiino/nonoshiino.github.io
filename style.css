@@ -572,28 +572,41 @@ button{ font-family: inherit; }
 .blog-item__title{ font-weight:700; font-size: 16px; line-height:1.6; margin-bottom: 4px; }
 .blog-item__date{ font-size: 13px; color: var(--gray); }
 
-/* ===== BLOG 詳細：いいね・共有ボタン ===== */
+/* ===== BLOG 詳細：noteのような記事ページ（大きい画像・タイトル・♡と共有・投稿者・本文） ===== */
+.blog-hero{
+  width:100%;
+  aspect-ratio: 16/9;
+  overflow:hidden;
+  border-radius: 6px;
+  background: var(--line);
+  margin: 4px 0 28px;
+}
+.blog-hero img, .blog-hero video{ width:100%; height:100%; object-fit:cover; display:block; }
+#blogDetailTitle{ font-weight:800; line-height:1.5; letter-spacing:.02em; }
+
 .post-actions{
-  display:flex; align-items:center; gap: 12px;
-  margin-top: 48px; padding-top: 22px;
+  display:flex; align-items:center; gap: 22px;
+  margin: 20px 0 0;
+}
+.post-actions--bottom{
+  margin-top: 56px; padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 .post-actions__btn{
-  display:inline-flex; align-items:center; gap: 6px;
-  padding: 8px 16px;
-  border: 1px solid var(--line); border-radius: 999px;
-  background: transparent; color: var(--black);
-  font: inherit; font-size: 13px; cursor: pointer;
-  transition: opacity .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+  display:inline-flex; align-items:center; gap: 10px;
+  padding: 4px 2px;
+  border: 0; background: transparent; color: var(--gray);
+  font: inherit; font-size: 20px; cursor: pointer;
+  transition: opacity .2s var(--ease), color .2s var(--ease);
 }
 .post-actions__btn:hover{ opacity:.6; }
-.post-actions__like.is-liked{ color:#e8507a; border-color:#e8507a; }
+.post-actions__like.is-liked{ color:#e8507a; }
 .post-actions__like.is-liked svg path{ fill:#e8507a; }
 .post-actions__count:empty{ display:none; }
 .post-actions__share-wrap{ position:relative; }
 .post-actions__menu{
   position:absolute; left:0; top: calc(100% + 8px); z-index: 5;
-  min-width: 150px; padding: 6px;
+  min-width: 160px; padding: 6px;
   background: var(--white); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: 0 6px 20px rgba(0,0,0,.08);
   display:flex; flex-direction:column;
@@ -604,6 +617,15 @@ button{ font-family: inherit; }
   font: inherit; font-size: 13px; color: var(--black); cursor:pointer; border-radius: 6px;
 }
 .post-actions__menu button:hover, .post-actions__menu a:hover{ background: rgba(0,0,0,.05); }
+
+.post-author{ display:flex; align-items:center; gap: 14px; margin: 34px 0 36px; }
+.post-author__icon{
+  width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;
+  background: var(--line);
+}
+.post-author__text{ display:flex; flex-direction:column; gap: 2px; min-width:0; }
+.post-author__name{ font-size: 14px; color: var(--gray); }
+.post-author__date{ font-size: 13px; color: var(--gray); }
 
 /* =====================================================
    CONTACT

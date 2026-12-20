@@ -178,6 +178,14 @@ function renderThumbList(containerId, items, type){
   });
 }
 
+// ブログのサムネイルは記事ごとに設定。未設定なら共通のデフォルト画像を使う
+const BLOG_DEFAULT_THUMB = '/assets/blog-default.jpg';
+function blogThumbSrc(p){
+  const t = (p.thumbnail || '').trim();
+  if(!t) return BLOG_DEFAULT_THUMB;
+  return (/^(https?:)?\/\//.test(t) || t.startsWith('/')) ? t : '/' + t;
+}
+
 function renderBlog(containerId){
   const container = document.getElementById(containerId);
   if(!container) return;
@@ -185,14 +193,6 @@ function renderBlog(containerId){
   const sorted = [...blogPosts].sort(byNewest);
   const limit = container.dataset.limit ? parseInt(container.dataset.limit, 10) : sorted.length;
   const items = sorted.slice(0, limit);
-
-  // サムネイルは記事ごとに設定。未設定なら共通のデフォルト画像を使う
-  const BLOG_DEFAULT_THUMB = '/assets/blog-default.jpg';
-  const blogThumbSrc = (p) => {
-    const t = (p.thumbnail || '').trim();
-    if(!t) return BLOG_DEFAULT_THUMB;
-    return (/^(https?:)?\/\//.test(t) || t.startsWith('/')) ? t : '/' + t;
-  };
 
   container.innerHTML = items.map(p => {
     const src = blogThumbSrc(p);
@@ -218,6 +218,10 @@ function renderBlog(containerId){
 function openBlogDetail(post){
   document.getElementById('blogDetailDate').textContent = formatDate(post.date);
   document.getElementById('blogDetailTitle').textContent = post.title;
+  const heroSrc = blogThumbSrc(post);
+  document.getElementById('blogDetailHero').innerHTML = isVideoFile(heroSrc)
+    ? `<video src="${heroSrc}" muted autoplay loop playsinline></video>`
+    : `<img src="${heroSrc}" alt="" onerror="this.onerror=null;this.src='${BLOG_DEFAULT_THUMB}'">`;
   const blogBodyEl = document.getElementById('blogDetailBody');
   const bodyHtml = post.body ? renderMarkdown(post.body) : '';
   blogBodyEl.innerHTML = bodyHtml; // ひとこと説明は詳細ページには出さない
@@ -233,50 +237,70 @@ function openBlogDetail(post){
 }
 
 /* =====================================================
-   BLOG 詳細：いいね(♡)と共有ボタン
+   BLOG 詳細：いいね(♡)と共有ボタン（本文の上と下の2か所に同じものを出す）
    ※いいねの合計数はサーバー側(Cloudflare)につなぐまで表示しません。今は押した状態だけこのブラウザに記憶します
    ===================================================== */
-function setupBlogActions(post){
-  const likeBtn = document.getElementById('blogLikeBtn');
-  const shareBtn = document.getElementById('blogShareBtn');
-  const menu = document.getElementById('blogShareMenu');
-  const copyBtn = document.getElementById('blogShareCopy');
-  const xLink = document.getElementById('blogShareX');
-  if(!likeBtn || !shareBtn || !post.id) return;
+const ICON_HEART = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 20.5C12 20.5 4.5 15.9 2.6 11.3C1.2 7.9 3.2 4.5 6.6 4.5C8.6 4.5 10.1 5.6 11 7.1C11.9 5.6 13.4 4.5 15.4 4.5C18.8 4.5 20.8 7.9 19.4 11.3C17.5 15.9 12 20.5 12 20.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const ICON_SHARE = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7.5h14V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  // ---- いいね（このブラウザで押したかどうかだけ記憶）----
+function setupBlogActions(post){
+  const boxes = document.querySelectorAll('[data-blog-actions]');
+  if(!boxes.length || !post.id) return;
+
   const likeKey = `liked:${post.id}`;
   const readLiked = () => { try{ return localStorage.getItem(likeKey) === '1'; }catch(e){ return false; } };
-  const paint = (on) => { likeBtn.classList.toggle('is-liked', on); likeBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
-  paint(readLiked());
-  likeBtn.onclick = () => {
-    const next = !readLiked();
-    try{ localStorage.setItem(likeKey, next ? '1' : '0'); }catch(e){}
-    paint(next);
-  };
-
-  // ---- 共有 ----
   const url = `${location.origin}/blog/${post.id}`;
-  menu.hidden = true;
-  xLink.href = `https://twitter.com/intent/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`;
-  copyBtn.textContent = 'リンクをコピー';
-  shareBtn.onclick = async (e) => {
-    e.stopPropagation();
-    if(navigator.share){
-      try{ await navigator.share({ title: post.title, url }); }catch(err){ /* キャンセル時は何もしない */ }
-      return;
-    }
-    menu.hidden = !menu.hidden;
-  };
-  copyBtn.onclick = async () => {
-    try{ await navigator.clipboard.writeText(url); copyBtn.textContent = 'コピーしました'; }
-    catch(e){ window.prompt('このリンクをコピーしてください', url); }
-    setTimeout(() => { menu.hidden = true; copyBtn.textContent = 'リンクをコピー'; }, 900);
-  };
+  const xUrl = `https://twitter.com/intent/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`;
+
+  boxes.forEach(box => {
+    box.innerHTML = `
+      <button type="button" class="post-actions__btn post-actions__like" aria-label="いいね" aria-pressed="false">
+        ${ICON_HEART}<span class="post-actions__count"></span>
+      </button>
+      <div class="post-actions__share-wrap">
+        <button type="button" class="post-actions__btn post-actions__share" aria-label="共有">${ICON_SHARE}</button>
+        <div class="post-actions__menu" hidden>
+          <button type="button" class="post-actions__copy">リンクをコピー</button>
+          <a class="post-actions__x" target="_blank" rel="noopener" href="${xUrl}">Xで共有</a>
+        </div>
+      </div>`;
+  });
+
+  // ---- いいね（上と下のボタンの状態をそろえる）----
+  const paintAll = (on) => document.querySelectorAll('[data-blog-actions] .post-actions__like').forEach(b => {
+    b.classList.toggle('is-liked', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  paintAll(readLiked());
+  boxes.forEach(box => {
+    box.querySelector('.post-actions__like').onclick = () => {
+      const next = !readLiked();
+      try{ localStorage.setItem(likeKey, next ? '1' : '0'); }catch(e){}
+      paintAll(next);
+    };
+
+    // ---- 共有 ----
+    const menu = box.querySelector('.post-actions__menu');
+    const copyBtn = box.querySelector('.post-actions__copy');
+    box.querySelector('.post-actions__share').onclick = async (e) => {
+      e.stopPropagation();
+      if(navigator.share){
+        try{ await navigator.share({ title: post.title, url }); }catch(err){ /* キャンセル時は何もしない */ }
+        return;
+      }
+      document.querySelectorAll('.post-actions__menu').forEach(m => { if(m !== menu) m.hidden = true; });
+      menu.hidden = !menu.hidden;
+    };
+    copyBtn.onclick = async () => {
+      try{ await navigator.clipboard.writeText(url); copyBtn.textContent = 'コピーしました'; }
+      catch(e){ window.prompt('このリンクをコピーしてください', url); }
+      setTimeout(() => { menu.hidden = true; copyBtn.textContent = 'リンクをコピー'; }, 900);
+    };
+  });
 }
 document.addEventListener('click', (e) => {
-  const menu = document.getElementById('blogShareMenu');
-  if(menu && !menu.hidden && !e.target.closest('.post-actions__share-wrap')) menu.hidden = true;
+  if(e.target.closest('.post-actions__share-wrap')) return;
+  document.querySelectorAll('.post-actions__menu').forEach(m => { m.hidden = true; });
 });
 
 /* =====================================================
